@@ -983,12 +983,39 @@ function DarkRadio({ radio }) {
   );
 }
 
+// Recursively resolve a bilingual data tree into the active language.
+// A bilingual leaf is { en, th } with no other keys; everything else passes through.
+function resolveLang(node, lang) {
+  if (node == null) return node;
+  if (Array.isArray(node)) return node.map((n) => resolveLang(n, lang));
+  if (typeof node === 'object') {
+    const keys = Object.keys(node);
+    const isBilingual = keys.length === 2 && keys.includes('en') && keys.includes('th')
+      && (typeof node.en === 'string' || typeof node.en === 'number')
+      && (typeof node.th === 'string' || typeof node.th === 'number');
+    if (isBilingual) return node[lang] != null ? node[lang] : node.en;
+    const out = {};
+    for (const k of keys) out[k] = resolveLang(node[k], lang);
+    return out;
+  }
+  return node;
+}
+
 function VariationDark() {
-  const me = window.ME;
+  const [lang, setLang] = React.useState(() => window.LANG || 'en');
+  React.useEffect(() => {
+    const onChange = () => setLang(window.LANG || 'en');
+    window.addEventListener('langchange', onChange);
+    return () => window.removeEventListener('langchange', onChange);
+  }, []);
+  const me = React.useMemo(() => resolveLang(window.ME, lang), [lang]);
+  const isThai = lang === 'th';
   return (
-    <div style={{
+    <div lang={lang} style={{
       width: '100%', background: dk_palette.bg, color: dk_palette.ink,
-      fontFamily: '"Newsreader", serif',
+      fontFamily: isThai
+        ? '"Noto Serif Thai", "Newsreader", serif'
+        : '"Newsreader", serif',
     }}>
       <style>{DK_FONTS}</style>
       <DarkHero headlines={me.headlines} name={me.name} oneLiner={me.oneLiner} location={me.location} />

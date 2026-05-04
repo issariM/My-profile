@@ -77,24 +77,73 @@
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 
+<script>
+  // Language: read from localStorage; default to English.
+  try { window.LANG = localStorage.getItem('lang') || 'en'; } catch (e) { window.LANG = 'en'; }
+  window.setLang = function(l) {
+    if (l !== 'en' && l !== 'th') return;
+    window.LANG = l;
+    try { localStorage.setItem('lang', l); } catch (e) {}
+    window.dispatchEvent(new Event('langchange'));
+  };
+</script>
+
 <script type="text/babel" src="data.jsx"></script>
 <script type="text/babel" src="variation-dark.jsx"></script>
 
 <script type="text/babel" data-presets="env,react">
 const { VariationDark } = window;
 
+const NAV_LABELS = {
+  story:    { en: 'Story',    th: 'เรื่องราว' },
+  numbers:  { en: 'Numbers',  th: 'ตัวเลข' },
+  career:   { en: 'Career',   th: 'ประสบการณ์' },
+  beyond:   { en: 'Beyond',   th: 'นอกเหนืองาน' },
+  personal: { en: 'Personal', th: 'ชีวิตส่วนตัว' },
+  contact:  { en: 'Contact',  th: 'ติดต่อ' },
+};
+
+function LangToggle({ lang }) {
+  const btn = (l, label) => (
+    <button
+      onClick={() => window.setLang(l)}
+      style={{
+        background: 'transparent', border: 'none', padding: '2px 6px',
+        cursor: 'pointer', fontFamily: '"JetBrains Mono", monospace',
+        fontSize: 12, letterSpacing: '0.12em',
+        color: lang === l ? '#e8a657' : '#7a7868',
+        fontWeight: lang === l ? 600 : 400,
+      }}
+    >{label}</button>
+  );
+  return (
+    <span style={{ marginLeft: 22, display: 'inline-flex', alignItems: 'center' }}>
+      {btn('en', 'EN')}
+      <span style={{ color: '#3a3a3a' }}>|</span>
+      {btn('th', 'TH')}
+    </span>
+  );
+}
+
 function Nav() {
+  const [lang, setL] = React.useState(window.LANG || 'en');
+  React.useEffect(() => {
+    const on = () => setL(window.LANG || 'en');
+    window.addEventListener('langchange', on);
+    return () => window.removeEventListener('langchange', on);
+  }, []);
   return (
     <nav className="dk-nav">
       <div className="dk-nav-inner">
         <span style={{ color: '#e8a657' }}>~/issari</span>
         <span className="dk-nav-links">
-          <a href="#story">Story</a>
-          <a href="#numbers">Numbers</a>
-          <a href="#career">Career</a>
-          <a href="#beyond">Beyond</a>
-          <a href="#personal">Personal</a>
-          <a href="#contact">Contact</a>
+          <a href="#story">{NAV_LABELS.story[lang]}</a>
+          <a href="#numbers">{NAV_LABELS.numbers[lang]}</a>
+          <a href="#career">{NAV_LABELS.career[lang]}</a>
+          <a href="#beyond">{NAV_LABELS.beyond[lang]}</a>
+          <a href="#personal">{NAV_LABELS.personal[lang]}</a>
+          <a href="#contact">{NAV_LABELS.contact[lang]}</a>
+          <LangToggle lang={lang} />
         </span>
       </div>
     </nav>
