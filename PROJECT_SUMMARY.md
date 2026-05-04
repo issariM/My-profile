@@ -73,8 +73,11 @@ Tier-1 ask is: "what's next" + Shell case study + books — those three would ch
 ## Recent edits log (most recent first)
 
 - **2026-05-04** — Re-bundled `Issari Mothanaprakun.html` (2.4MB) so the live single-file build now carries the new 1s/4s/1s headline timing.
+- **2026-05-04** — Renamed local folder + GitHub repo: `Habit tracker from claude design` → `My profile` (folder), `Habit-tracker` → `My-profile` (GitHub). Repo now at `https://github.com/issariM/My-profile`.
+- **2026-05-04** — Added `index.html` (copy of `Issari Mothanaprakun.html`) so Netlify serves the profile at the site root.
+- **2026-05-04** — Connected GitHub repo to Netlify for auto-deploy on push.
 - **2026-05-04** — Rotating hero headline timing slowed: fade-in 1s, hold 4s, fade-out 1s (was 0.55s/2s/0.55s). Total cycle now 6s per line (was 3.2s). Changed in both `variation-dark.jsx` and `variation-dark.standalone.jsx`.
-- **2026-05-04** — Project pushed to GitHub: `https://github.com/issariM/Habit-tracker` on branch `Application project`, in folder `Habit tracker from claude design/`. Added `README.md` and `.gitignore`.
+- **2026-05-04** — Project pushed to GitHub. (Earlier note about `Habit-tracker` superseded by rename to `My-profile`.)
 
 - Added Seeker block (photo + body), Nexus East mention in faith header, second-verse sub-block, faith-shapes-work paragraph, full "Craft your health" radio section.
 - Removed Thai bio (`DarkBio` still defined in variation-dark.jsx but not rendered; `bioThai` data still in data.jsx).
